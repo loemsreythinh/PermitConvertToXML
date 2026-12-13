@@ -61,7 +61,7 @@ const convertDocument = async () => {
   formData.append('doc_type', docType.value)
 
   try {
-    const response = await fetch('https://backendpermitconvertfilexml.onrender.com/', {
+    const response = await fetch('https://backendpermitconvertfilexml.onrender.com/api/convert', {
       method: 'POST',
       body: formData,
     })
