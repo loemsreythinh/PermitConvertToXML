@@ -82,6 +82,26 @@ const convertDocument = async () => {
   }
 }
 
+// ចម្លង XML ទៅ Clipboard
+const copied = ref(false)
+const copyXml = async () => {
+  if (!xmlResult.value) return
+  try {
+    await navigator.clipboard.writeText(xmlResult.value)
+  } catch (err) {
+    const ta = document.createElement('textarea')
+    ta.value = xmlResult.value
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+  }
+  copied.value = true
+  setTimeout(() => { copied.value = false }, 1500)
+}
+
 // ទាញយក File .xml
 const downloadXml = () => {
   const blob = new Blob([xmlResult.value], { type: 'application/xml' })
@@ -100,7 +120,7 @@ const downloadXml = () => {
       <!-- Header -->
       <header class="mb-6 border-b border-slate-100 pb-4">
         <h1 class="text-2xl font-bold text-slate-800">Trade Document to XML</h1>
-        <p class="text-sm text-slate-500">Read and Convert to Permit, Invoice, Packing List, B/L ទៅជា XML Auto</p>
+        <p class="text-sm text-slate-500">Read and Convert to Permit, Invoice, Packing List, B/L To XML Auto</p>
       </header>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -150,13 +170,20 @@ const downloadXml = () => {
         <div class="flex flex-col h-full">
           <div class="flex justify-between items-center mb-2">
             <span class="text-sm font-semibold text-slate-700">The result XML:</span>
-            <button 
-              v-if="xmlResult" 
-              @click="downloadXml" 
-              class="bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-md hover:bg-emerald-700 transition"
-            >
-              Download .xml
-            </button>
+            <div v-if="xmlResult" class="flex items-center gap-2">
+              <button 
+                @click="copyXml" 
+                class="bg-slate-600 text-white text-xs px-3 py-1.5 rounded-md hover:bg-slate-700 transition"
+              >
+                {{ copied ? 'Copied!' : 'Copy XML' }}
+              </button>
+              <button 
+                @click="downloadXml" 
+                class="bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-md hover:bg-emerald-700 transition"
+              >
+                Download .xml
+              </button>
+            </div>
           </div>
 
           <textarea 
